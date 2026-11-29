@@ -1479,7 +1479,7 @@ async function handleAccountVerification(event) {
     const linked = (currentCustomer.accounts || []).some((a) => String(a.account_number || '').toUpperCase() === accountNumber.toUpperCase());
     setMessage(linked
       ? 'Approved automatically. Your OMECO account is now linked and your bills are ready.'
-      : 'Request sent. It needs a quick check by OMECO staff; see Alerts for anything you can add to your Profile.', 'success');
+      : 'Not verified yet. Check Alerts: your location or account number may be missing. Add it and it is checked again automatically.', 'success');
   } catch (error) {
     setMessage(error.message, 'error');
   }
