@@ -159,7 +159,7 @@
   async function loadComplaints() {
     state.complaints = await supabaseClient.select(
       'complaints?select=id,tracking_number,complaint_type,description,status,created_at,updated_at,municipality,barangay,user_id,' +
-      'assigned_to,assigned_at,due_by,photo_paths,rating,rating_comment,' +
+      'assigned_to,assigned_at,due_by,photo_paths,rating,rating_comment,report_scope,duplicate_of,' +
       'users:users!complaints_user_id_fkey(full_name,email,mobile_number,municipality,barangay)&order=created_at.desc&limit=300', token());
   }
 
@@ -550,8 +550,42 @@
     renderComplaints();
   }
 
+  // Reports of the same outage (phase29) are folded into the first report.
+  function groupedReports() {
+    const byFirst = new Map();
+    const ids = new Set(state.complaints.map((c) => c.id));
+    state.complaints.forEach((c) => {
+      if (c.duplicate_of && ids.has(c.duplicate_of)) {
+        if (!byFirst.has(c.duplicate_of)) byFirst.set(c.duplicate_of, []);
+        byFirst.get(c.duplicate_of).push(c);
+      }
+    });
+    return { byFirst, ids };
+  }
+
+  function showGroupedReports(first, reports) {
+    const all = [first, ...reports];
+    const barangays = [...new Set(all.map((c) => c.barangay || (c.users || {}).barangay).filter(Boolean))];
+    const list = el('div', { class: 'grouped-list' }, all.map((c) => el('div', { class: 'grouped-item' },
+      el('strong', {}, (c.users && c.users.full_name) || 'Customer'),
+      el('span', { class: 'cell-sub mono' }, c.tracking_number),
+      el('span', { class: 'cell-sub' }, `${c.barangay ? `Brgy. ${c.barangay} · ` : ''}${fmtDate(c.created_at)}`),
+      el('span', { class: 'note-line' }, c.description.length > 120 ? `${c.description.slice(0, 120)}…` : c.description))));
+    void openModal({
+      title: `Same outage: ${all.length} reports`,
+      confirmText: 'Close',
+      content: [
+        el('p', { class: 'muted small' }, `${first.municipality || ''}${barangays.length ? ` · ${barangays.length} barangay${barangays.length === 1 ? '' : 's'}: ${barangays.join(', ')}` : ''}. `
+          + 'Updating the first report updates all of them, and every customer is notified.'),
+        list
+      ],
+      onConfirm: async () => {}
+    });
+  }
+
   function renderComplaints() {
-    const rows = state.complaints.filter((c) => {
+    const { byFirst, ids } = groupedReports();
+    const rows = state.complaints.filter((c) => !(c.duplicate_of && ids.has(c.duplicate_of))).filter((c) => {
       switch (state.complaintTab) {
         case 'open': return OPEN_COMPLAINT(c.status);
         case 'mine': return OPEN_COMPLAINT(c.status) && c.assigned_to === myId();
@@ -580,6 +614,12 @@
         extras.push(el('a', { class: 'btn-sm', href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`,
           target: '_blank', rel: 'noopener noreferrer', title: `Open ${place} in Google Maps` }, 'Directions'));
       }
+      const grouped = byFirst.get(c.id) || [];
+      if (grouped.length) {
+        const reports = el('button', { type: 'button', class: 'btn-sm' }, `Reports (${grouped.length + 1})`);
+        reports.addEventListener('click', () => showGroupedReports(c, grouped));
+        extras.unshift(reports);
+      }
       if (c.photo_paths && c.photo_paths.length && window.adminFeatures) {
         const photos = el('button', { type: 'button', class: 'btn-sm' }, `Photos (${c.photo_paths.length})`);
         photos.addEventListener('click', () => window.adminFeatures.showPhotos(c.photo_paths, `Photos · ${c.tracking_number}`));
@@ -587,6 +627,8 @@
       }
       return el('tr', {},
         el('td', {}, el('strong', {}, c.complaint_type), el('span', { class: 'cell-sub mono' }, c.tracking_number),
+          c.report_scope === 'area' ? el('span', { class: 'scope-chip area' }, grouped.length ? `Area outage · +${grouped.length} grouped report${grouped.length === 1 ? '' : 's'}` : 'Area outage')
+            : c.report_scope === 'specific' ? el('span', { class: 'scope-chip specific' }, 'Specific place (one house / hazard)') : null,
           el('span', { class: 'note-line' }, c.description.length > 90 ? `${c.description.slice(0, 90)}…` : c.description)),
         el('td', {}, user.full_name || '—', el('span', { class: 'cell-sub' }, user.mobile_number || user.email || '')),
         el('td', {}, municipality ? `${barangay || ''}${barangay ? ', ' : ''}${municipality}` : el('span', { class: 'not-set' }, 'Not set')),

@@ -888,3 +888,12 @@ html.computer-only #app, html.computer-only #toastHost, html.computer-only dialo
 .adv-row-remove { align-self: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
 .adv-row-remove:hover { color: #c62828; border-color: #c62828; }
 @media (max-width: 900px) { .adv-row { grid-template-columns: 1fr; } }
+
+/* Grouped outage reports (phase29) */
+.scope-chip { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+.scope-chip.area { background: rgba(22, 82, 197, 0.12); color: #1652c5; }
+.scope-chip.specific { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+.grouped-list { display: grid; gap: 8px; max-height: 55vh; overflow: auto; }
+.grouped-item { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
+[data-theme="dark"] .scope-chip.area { background: rgba(59, 123, 242, 0.2); color: #b9cff7; }
+[data-theme="dark"] .scope-chip.specific { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }

@@ -1717,3 +1717,12 @@ select:disabled { background: #f1f5f9; color: var(--muted); }
   .advisory .adv-table .adv-feeder { text-align: left; font-weight: 800; background: rgba(148, 163, 184, 0.16); }
   .advisory .adv-table .adv-feeder::before { content: attr(data-time) " · "; font-weight: 900; color: var(--orange-600, #c2410c); }
 }
+
+/* Concern form: whole area or one house (power interruptions) */
+.power-scope { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 8px; }
+.power-scope.hidden { display: none; }
+.power-scope legend { padding: 0 4px; font-size: 0.82rem; font-weight: 800; }
+.power-scope-option { display: flex !important; gap: 10px; align-items: flex-start; font-weight: 600; cursor: pointer; }
+.power-scope-option input { margin-top: 3px; width: 18px; height: 18px; flex: none; accent-color: var(--primary); }
+.power-scope-option span { display: grid; gap: 1px; }
+.power-scope-option small { font-size: 0.76rem; color: var(--muted); font-weight: 500; }

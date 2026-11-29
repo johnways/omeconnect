@@ -487,6 +487,11 @@
               <option>Other</option>
             </select>
           </label>
+          <fieldset id="powerScopeBox" class="power-scope hidden">
+            <legend>Where is there no power?</legend>
+            <label class="power-scope-option"><input type="radio" name="powerScope" value="area" checked /> <span><b>Many houses / our area</b><small>Neighbors also have no power</small></span></label>
+            <label class="power-scope-option"><input type="radio" name="powerScope" value="specific" /> <span><b>Only our house, or one specific place</b><small>e.g. our meter, a cut wire, a leaning pole, sparks</small></span></label>
+          </fieldset>
           <label>
             Details
             <textarea id="concernDetails" rows="5" maxlength="2000" required placeholder="Describe the issue, service location, and how it affects you."></textarea>
