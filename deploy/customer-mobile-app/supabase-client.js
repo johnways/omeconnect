@@ -425,8 +425,8 @@
     },
 
     // Concerns (complaints). Tracking number and status are set by the database.
-    async submitConcern({ userId, type, description, municipality, barangay, photoPaths, accessToken }) {
-      const rows = await restRequest('complaints', { select: 'tracking_number,complaint_type,status,created_at' }, accessToken, {
+    async submitConcern({ userId, type, description, municipality, barangay, photoPaths, reportScope, accessToken }) {
+      const rows = await restRequest('complaints', { select: 'tracking_number,complaint_type,status,created_at,report_scope,duplicate_of' }, accessToken, {
         method: 'POST',
         headers: { Prefer: 'return=representation' },
         body: {
@@ -435,7 +435,8 @@
           description,
           municipality: municipality || null,
           barangay: barangay || null,
-          photo_paths: photoPaths && photoPaths.length ? photoPaths : null
+          photo_paths: photoPaths && photoPaths.length ? photoPaths : null,
+          ...(reportScope ? { report_scope: reportScope } : {})
         }
       });
       return rows && rows[0];

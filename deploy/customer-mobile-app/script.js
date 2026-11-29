@@ -2198,6 +2198,14 @@ function updateConcernCounter() {
 
 concernDetails.addEventListener('input', updateConcernCounter);
 
+// "Power interruptions": ask if it is the whole area or only one house / place.
+function togglePowerScope() {
+  const box = document.getElementById('powerScopeBox');
+  if (box) box.classList.toggle('hidden', document.getElementById('concernType').value !== 'Power interruptions');
+}
+document.getElementById('concernType').addEventListener('change', togglePowerScope);
+togglePowerScope();
+
 concernForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   setMessage('', '');
@@ -2217,23 +2225,28 @@ concernForm.addEventListener('submit', async (event) => {
   button.textContent = 'Submitting…';
   try {
     const photoPaths = window.OMECO_FEATURES ? await window.OMECO_FEATURES.uploadConcernPhotos() : [];
+    const concernType = document.getElementById('concernType').value;
+    const scopeInput = document.querySelector('input[name="powerScope"]:checked');
     const saved = await supabaseClient.submitConcern({
       userId: currentSession.user.id,
-      type: document.getElementById('concernType').value,
+      type: concernType,
       description,
       photoPaths,
+      reportScope: concernType === 'Power interruptions' && scopeInput ? scopeInput.value : null,
       municipality: currentCustomer && currentCustomer.municipality,
       barangay: currentCustomer && currentCustomer.barangay,
       accessToken: currentSession.access_token
     });
     concernForm.reset();
+    togglePowerScope();
     if (window.OMECO_FEATURES) window.OMECO_FEATURES.clearConcernPhotos();
     updateConcernCounter();
     highlightTracking = saved ? saved.tracking_number : '';
     await loadConcerns();
-    setMessage(saved
-      ? `Concern submitted. Your tracking number is ${saved.tracking_number}.`
-      : 'Concern submitted.', 'success');
+    setMessage(!saved ? 'Concern submitted.'
+      : saved.duplicate_of
+        ? `OMECO already knows about the power outage in your town. Your report ${saved.tracking_number} was added to it, and you will get the same updates.`
+        : `Concern submitted. Your tracking number is ${saved.tracking_number}.`, 'success');
   } catch (error) {
     setMessage(`Could not submit your concern: ${error.message}`, 'error');
   } finally {

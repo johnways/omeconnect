@@ -234,7 +234,10 @@
         barangay: currentCustomer.barangay,
         accessToken: token()
       });
-      note.textContent = saved ? `Report sent. Tracking number ${saved.tracking_number}.` : 'Report sent.';
+      note.textContent = !saved ? 'Report sent.'
+        : saved.duplicate_of
+          ? `OMECO already knows about this outage. Your report ${saved.tracking_number} was added to it.`
+          : `Report sent. Tracking number ${saved.tracking_number}.`;
       await loadPowerStatus(true);
       if (typeof loadConcerns === 'function') void loadConcerns();
     } catch (error) {
