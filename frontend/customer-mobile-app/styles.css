@@ -1684,3 +1684,15 @@ select:disabled { background: #f1f5f9; color: var(--muted); }
 .qh-num { flex: none; min-width: 58px; padding: 6px 8px; border-radius: 10px; background: var(--amber-500); color: var(--navy-900, #0b2e6b); font-weight: 900; font-size: 1.1rem; text-align: center; font-variant-numeric: tabular-nums; }
 .qh-text { flex: 1; font-size: 0.86rem; font-weight: 700; }
 .qh-go { font-size: 1.6rem; line-height: 1; color: var(--muted); }
+
+/* OMECO advisory layout (shared/advisory-format.js) */
+.advisory { display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.5; text-align: left; }
+.advisory p { margin: 0; }
+.advisory .adv-head { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.03em; color: var(--muted, #64748b); text-transform: uppercase; }
+.advisory .adv-title { font-size: 1.02rem; font-weight: 900; letter-spacing: 0.02em; color: var(--orange-600, #c2410c); }
+.advisory .adv-label { font-weight: 900; letter-spacing: 0.02em; }
+.advisory .adv-field { margin-top: 2px; }
+.advisory .adv-list { margin: 0; padding-left: 22px; display: grid; gap: 3px; }
+.advisory .adv-list li::marker { font-weight: 800; color: var(--primary, #1652c5); }
+.advisory .adv-text { color: inherit; }
+.advisory .adv-tags { font-size: 0.8rem; font-weight: 700; color: var(--primary, #1652c5); }

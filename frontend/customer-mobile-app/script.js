@@ -527,14 +527,27 @@ function renderAnnouncements() {
     return;
   }
 
-  announcementList.innerHTML = currentCustomer.announcements.map((announcement) => `
+  announcementList.innerHTML = currentCustomer.announcements.map((announcement, index) => `
     <article class="announce-item ${announcement.is_urgent ? 'urgent' : ''}">
       <div class="tag-wrap neutral"><span>${escapeHtml(announcement.category || 'Service update')}</span></div>
       <h3>${escapeHtml(announcement.title)}</h3>
-      <p>${escapeHtml(announcement.content)}</p>
+      <div class="announce-body" data-announce-index="${index}"><p>${escapeHtml(announcement.content)}</p></div>
       <small>${escapeHtml(announcement.affected_area || 'All service areas')}</small>
     </article>
   `).join('');
+  // OMECO advisory layout (bold DAHILAN / KAILAN / ORAS, lists); text only, never HTML.
+  if (window.OMECO_ADVISORY) {
+    announcementList.querySelectorAll('[data-announce-index]').forEach((body) => {
+      const announcement = currentCustomer.announcements[Number(body.dataset.announceIndex)];
+      if (!announcement) return;
+      const node = window.OMECO_ADVISORY.render(announcement.content);
+      // The card already shows the title; drop the same headline inside the message.
+      const same = [...node.querySelectorAll('.adv-title')]
+        .find((n) => n.textContent.trim().toUpperCase() === String(announcement.title || '').trim().toUpperCase());
+      if (same) same.remove();
+      body.replaceChildren(node);
+    });
+  }
 }
 
 // Unread count on the Alerts tab of the bottom menu.

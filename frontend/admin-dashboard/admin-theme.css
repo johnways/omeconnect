@@ -845,3 +845,24 @@ html.computer-only #app, html.computer-only #toastHost, html.computer-only dialo
 @media (max-width: 900px) { .queue-console { grid-template-columns: 1fr; } }
 [data-theme="dark"] .queue-now-number { color: #93b4f0; }
 [data-theme="dark"] .queue-office-pick select, [data-theme="dark"] .queue-hours-row input { background: #111b2e; color: var(--text); }
+
+/* OMECO advisory layout (shared/advisory-format.js) */
+.advisory { display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.5; text-align: left; }
+.advisory p { margin: 0; }
+.advisory .adv-head { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.03em; color: var(--muted, #64748b); text-transform: uppercase; }
+.advisory .adv-title { font-size: 1.02rem; font-weight: 900; letter-spacing: 0.02em; color: var(--orange-600, #c2410c); }
+.advisory .adv-label { font-weight: 900; letter-spacing: 0.02em; }
+.advisory .adv-field { margin-top: 2px; }
+.advisory .adv-list { margin: 0; padding-left: 22px; display: grid; gap: 3px; }
+.advisory .adv-list li::marker { font-weight: 800; color: var(--primary, #1652c5); }
+.advisory .adv-text { color: inherit; }
+.advisory .adv-tags { font-size: 0.8rem; font-weight: 700; color: var(--primary, #1652c5); }
+
+.adv-builder { display: grid; gap: 10px; padding: 12px; border-radius: 12px; border: 1px dashed var(--line); background: rgba(22, 82, 197, 0.04); }
+.adv-fields { display: grid; gap: 10px; }
+.adv-fields.hidden, .adv-fields .hidden { display: none !important; }
+.adv-preview { margin-top: 4px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.adv-preview.hidden { display: none; }
+.adv-preview-label { margin: 0 0 8px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+[data-theme="dark"] .adv-preview { background: #0f1828; }
+[data-theme="dark"] .adv-builder { background: rgba(59, 123, 242, 0.08); }

@@ -393,12 +393,51 @@
             <div class="two-col">
               <form class="panel form-panel" id="announcementForm">
                 <h3>New announcement</h3>
+                <div class="adv-builder">
+                  <label>Format
+                    <select id="advKind">
+                      <option value="">Plain message (write it yourself)</option>
+                      <option value="scheduled">OMECO Power Update: Scheduled power interruption</option>
+                      <option value="update">Power interruption update (unscheduled)</option>
+                      <option value="maintenance">OMECO Maintenance activity</option>
+                    </select>
+                  </label>
+                  <div id="advFields" class="adv-fields hidden">
+                    <label data-kinds="scheduled">Group heading under DAHILAN (optional)
+                      <input id="advGroup" maxlength="80" placeholder="e.g. TRANSCO &amp; OMECO ACTIVITIES" />
+                    </label>
+                    <label data-kinds="scheduled maintenance">DAHILAN / Mga gawain (one per line)
+                      <textarea id="advReasons" rows="4" placeholder="Correction of Hotspot at OMECO Switchyard, San Jose&#10;Cleaning of Distribution Lines at San Jose Poblacion"></textarea>
+                    </label>
+                    <label data-kinds="maintenance">Opening message (optional)
+                      <textarea id="advIntro" rows="2" placeholder="Tuloy-tuloy ang line maintenance activity ng ating mga Linemen sa..."></textarea>
+                    </label>
+                    <label data-kinds="update">As of (date and time)
+                      <input type="datetime-local" id="advAsOf" />
+                    </label>
+                    <label data-kinds="update">CURRENT STATUS
+                      <textarea id="advStatus" rows="3" placeholder="Tatlong (3) troubleshooting teams na po ang nagtutulungan..."></textarea>
+                    </label>
+                    <label data-kinds="update">Line troubles found (one per line, optional)
+                      <textarea id="advTroubles" rows="3" placeholder="Damaged insulator near Jopson, Tayamaan, Mamburao"></textarea>
+                    </label>
+                    <label data-kinds="update">Estimated time of restoration (optional)
+                      <input id="advEtr" maxlength="120" placeholder="Leave empty if not known yet" />
+                    </label>
+                    <label data-kinds="scheduled update maintenance">MGA LUGAR NA APEKTADO (one per line)
+                      <textarea id="advAreas" rows="5" placeholder="San Jose Recloser 4 - Sea Breeze, Brgy. Caminawit&#10;SAN JOSE - Brgy. Mabini, Mangarin, Mapaya&#10;MAGSAYSAY AREA"></textarea>
+                    </label>
+                    <label class="check" data-kinds="scheduled"><input type="checkbox" id="advSafety" checked /> Add the OMECO safety reminder</label>
+                    <p class="muted small" data-kinds="scheduled maintenance">KAILAN and ORAS are taken from "Outage starts / ends" below. The title and message are written for you; you can still edit them.</p>
+                  </div>
+                </div>
                 <label>Title
                   <input id="announcementTitle" maxlength="120" required placeholder="e.g. Scheduled power interruption" />
                 </label>
                 <label>Message
-                  <textarea id="announcementContent" rows="6" maxlength="2000" required placeholder="Date, time, affected barangays and what customers should do."></textarea>
+                  <textarea id="announcementContent" rows="8" maxlength="6000" required placeholder="Date, time, affected barangays and what customers should do."></textarea>
                 </label>
+                <div id="advPreview" class="adv-preview hidden" aria-live="polite"></div>
                 <div class="form-grid">
                   <label>Category
                     <select id="announcementCategory">
@@ -840,6 +879,8 @@
     <script src="statement.js"></script>
     <script src="admin-ops.js"></script>
     <script src="admin-features.js"></script>
+    <script src="advisory-format.js"></script>
+    <script src="admin-advisory.js"></script>
     <script src="admin-queue.js"></script>
   </body>
 </html>
