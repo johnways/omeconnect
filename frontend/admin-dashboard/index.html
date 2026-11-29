@@ -424,7 +424,15 @@
                     <label data-kinds="update">Estimated time of restoration (optional)
                       <input id="advEtr" maxlength="120" placeholder="Leave empty if not known yet" />
                     </label>
-                    <label data-kinds="scheduled update maintenance">MGA LUGAR NA APEKTADO (one per line)
+                    <div class="adv-rows-box" data-kinds="scheduled update maintenance">
+                      <div class="adv-rows-head">
+                        <strong>Affected areas table (TIME | FEEDER/RECLOSER | AFFECTED AREAS)</strong>
+                        <button type="button" class="light-btn" id="advAddRow">+ Add row</button>
+                      </div>
+                      <p class="muted small">One row per feeder or recloser. Start each town on its own line in capitals, e.g. "SAN JOSE - Brgy. 4, 5, Portion of Brgy. 6". Leave Time empty to use the outage time. When the table has rows, it is used instead of the simple list below.</p>
+                      <div id="advRows" class="adv-rows"></div>
+                    </div>
+                    <label data-kinds="scheduled update maintenance">MGA LUGAR NA APEKTADO as a simple list (one per line)
                       <textarea id="advAreas" rows="5" placeholder="San Jose Recloser 4 - Sea Breeze, Brgy. Caminawit&#10;SAN JOSE - Brgy. Mabini, Mangarin, Mapaya&#10;MAGSAYSAY AREA"></textarea>
                     </label>
                     <label class="check" data-kinds="scheduled"><input type="checkbox" id="advSafety" checked /> Add the OMECO safety reminder</label>

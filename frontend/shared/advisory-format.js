@@ -52,6 +52,29 @@
     return `${h}:${m} ${ap}`;
   }
 
+  // Affected areas: a TIME | FEEDER/RECLOSER | AFFECTED AREAS table when rows are
+  // given (like OMECO's posted tables), otherwise a bulleted list. In a table
+  // cell, " // " starts a new line (e.g. a second town).
+  const cell = (v) => String(v || '').replace(/\s*\|\s*/g, ' / ').replace(/\s*\r?\n\s*/g, ' // ').trim();
+  function areaBlock(label, f, start, end) {
+    const rows = (Array.isArray(f.rows) ? f.rows : []).filter((r) => r && (String(r.feeder || '').trim() || String(r.areas || '').trim()));
+    const out = [];
+    if (rows.length) {
+      const defaultTime = start ? `${clock(start)}${end ? ` TO ${clock(end)}` : ''}` : '';
+      out.push(`${label}:`, 'TIME | FEEDER/RECLOSER | AFFECTED AREAS');
+      rows.forEach((r) => out.push(`${cell(r.time) || defaultTime || '—'} | ${cell(r.feeder) || '—'} | ${cell(r.areas) || '—'}`));
+      out.push('');
+      return out;
+    }
+    const areas = lines(f.areas);
+    if (areas.length) {
+      out.push(`${label}:`);
+      areas.forEach((a) => out.push(`• ${a}`));
+      out.push('');
+    }
+    return out;
+  }
+
   const KINDS = {
     scheduled: { title: 'SCHEDULED POWER INTERRUPTION', category: 'Power interruption', header: 'OMECO POWER UPDATE' },
     update: { title: 'POWER INTERRUPTION UPDATE', category: 'Power interruption', header: 'OMECO POWER UPDATE' },
@@ -77,12 +100,7 @@
       if (start) out.push(`KAILAN: ${whenText(start, end)}`);
       if (start) out.push(`ORAS: Mula ${clock(start)}${end ? ` hanggang ${clock(end)}` : ''}`);
       if (start) out.push('');
-      const areas = lines(f.areas);
-      if (areas.length) {
-        out.push('MGA LUGAR NA APEKTADO:');
-        areas.forEach((a) => out.push(`• ${a}`));
-        out.push('');
-      }
+      out.push(...areaBlock('MGA LUGAR NA APEKTADO', f, start, end));
       if (f.safety !== false) out.push(SAFETY, '');
       out.push('#OMECOPowerInterruption #OMECO');
     } else if (kind === 'update') {
@@ -96,12 +114,7 @@
         troubles.forEach((t) => out.push(`• ${t}`));
         out.push('');
       }
-      const areas = lines(f.areas);
-      if (areas.length) {
-        out.push('MGA LUGAR NA APEKTADO:');
-        areas.forEach((a) => out.push(`• ${a}`));
-        out.push('');
-      }
+      out.push(...areaBlock('MGA LUGAR NA APEKTADO', f, start, end));
       out.push(`ESTIMATED TIME OF RESTORATION: ${String(f.etr || '').trim() || 'Wala pa po habang nagpapatuloy ang assessment at repair works.'}`, '');
       out.push('Magbibigay po kami ng karagdagang updates as soon as available.', THANKS, '');
       out.push('#OMECOPowerInterruption #OMECO');
@@ -114,12 +127,7 @@
         acts.forEach((a, i) => out.push(`${i + 1}. ${a}`));
         out.push('');
       }
-      const areas = lines(f.areas);
-      if (areas.length) {
-        out.push('MGA LUGAR:');
-        areas.forEach((a) => out.push(`• ${a}`));
-        out.push('');
-      }
+      out.push(...areaBlock('MGA LUGAR', f, start, end));
       if (start) out.push(`KAILAN: ${whenText(start, end)}`, `ORAS: Mula ${clock(start)}${end ? ` hanggang ${clock(end)}` : ''}`, '');
       out.push('Ingat po sa ating mga bayani ng pailaw.', '', '#OMECO');
     }
@@ -131,6 +139,66 @@
   const BULLET = /^\s*(?:[-*•▪◦]\s+)(.+)$/;
   const NUMBER = /^\s*(\d{1,2})[.)]\s+(.+)$/;
   const isShout = (l) => l.length >= 6 && l.length <= 80 && l === l.toUpperCase() && /[A-Z]/.test(l) && !l.includes(':');
+
+  const ROW = (l) => l.split(/\s+\|\s+/);
+  const isRow = (l) => / \| /.test(l) && ROW(l).length >= 2;
+
+  // One area cell: " // " = new line; a leading town in capitals is bold
+  // ("SAN JOSE - Brgy. 4, 5" -> **SAN JOSE** - Brgy. 4, 5).
+  function areaCell(td, value, make, doc) {
+    value.split(/\s*\/\/\s*/).filter(Boolean).forEach((part) => {
+      const line = make('span', 'adv-cell-line');
+      const m = part.match(/^([A-ZÑ][A-ZÑ .'-]{1,40}?)(\s+[-–—]\s+(.*))?$/);
+      if (m && m[1] === m[1].toUpperCase() && /[A-Z]{3}/.test(m[1])) {
+        line.append(make('b', 'adv-town', m[1].trim()));
+        if (m[3]) line.append(doc.createTextNode(` – ${m[3]}`));
+      } else {
+        line.textContent = part;
+      }
+      td.append(line);
+    });
+  }
+
+  function table(rows, make, doc) {
+    const header = rows[0].length >= 2 && rows[0].every((c) => c === c.toUpperCase()) ? rows.shift() : null;
+    const wrap = make('div', 'adv-table-wrap');
+    const t = make('table', 'adv-table');
+    if (header) {
+      const thead = make('thead');
+      const tr = make('tr');
+      header.forEach((h) => tr.append(make('th', '', h)));
+      thead.append(tr);
+      t.append(thead);
+    }
+    const tbody = make('tbody');
+    const three = (header && header.length === 3) || rows.every((r) => r.length === 3);
+    rows.forEach((r, i) => {
+      const tr = make('tr');
+      if (three) {
+        // TIME: one merged cell for consecutive rows with the same time.
+        const time = r[0];
+        if (i === 0 || rows[i - 1][0] !== time) {
+          let span = 1;
+          while (rows[i + span] && rows[i + span][0] === time) span += 1;
+          const td = make('td', 'adv-time', time);
+          if (span > 1) td.setAttribute('rowspan', String(span));
+          tr.append(td);
+        }
+        const feeder = make('td', 'adv-feeder', r[1] || '');
+        feeder.setAttribute('data-time', time);
+        tr.append(feeder);
+        const areas = make('td', 'adv-areas');
+        areaCell(areas, r.slice(2).join(' | '), make, doc);
+        tr.append(areas);
+      } else {
+        r.forEach((c) => tr.append(make('td', '', c)));
+      }
+      tbody.append(tr);
+    });
+    t.append(tbody);
+    wrap.append(t);
+    return wrap;
+  }
 
   function render(text, doc = root.document) {
     const box = doc.createElement('div');
@@ -144,25 +212,34 @@
       list.append(make('li', '', txt));
     };
 
-    String(text || '').split(/\r?\n/).forEach((raw, index) => {
-      const line = raw.trim();
-      if (!line) { endList(); return; }
+    const all = String(text || '').split(/\r?\n/).map((l) => l.trim());
+    for (let index = 0; index < all.length; index += 1) {
+      const line = all[index];
+      if (!line) { endList(); continue; }
       let m;
-      if (index === 0 && line.includes(' | ')) { endList(); box.append(make('p', 'adv-head', line)); return; }
-      if (/^(#\S+\s*)+$/.test(line)) { endList(); box.append(make('p', 'adv-tags', line)); return; }
-      if ((m = line.match(NUMBER))) { addItem('ol', m[2]); return; }
-      if ((m = line.match(BULLET))) { addItem('ul', m[1]); return; }
+      if (index === 0 && line.includes(' | ') && !isRow(all[1] || '')) { endList(); box.append(make('p', 'adv-head', line)); continue; }
+      if (index > 0 && isRow(line)) {
+        endList();
+        const rows = [];
+        while (index < all.length && isRow(all[index])) { rows.push(ROW(all[index])); index += 1; }
+        index -= 1;
+        box.append(table(rows, make, doc));
+        continue;
+      }
+      if (/^(#\S+\s*)+$/.test(line)) { endList(); box.append(make('p', 'adv-tags', line)); continue; }
+      if ((m = line.match(NUMBER))) { addItem('ol', m[2]); continue; }
+      if ((m = line.match(BULLET))) { addItem('ul', m[1]); continue; }
       endList();
       if ((m = line.match(LABEL))) {
         const p = make('p', 'adv-field');
         p.append(make('b', 'adv-label', `${m[1]}:`));
         if (m[2]) p.append(doc.createTextNode(` ${m[2]}`));
         box.append(p);
-        return;
+        continue;
       }
-      if (isShout(line)) { box.append(make('p', 'adv-title', line)); return; }
+      if (isShout(line)) { box.append(make('p', 'adv-title', line)); continue; }
       box.append(make('p', 'adv-text', line));
-    });
+    }
     return box;
   }
 

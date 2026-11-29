@@ -51,3 +51,31 @@ test('display: labels, lists and hashtags are recognised (never HTML)', () => {
   assert.deepEqual(kinds, ['adv-head', 'adv-title', 'adv-field', 'adv-list ol', 'adv-list ul', 'adv-tags']);
   assert.equal(box.children[4].children[0].textContent, 'Area <b>x</b>'); // shown as text
 });
+
+test('affected areas table: TIME | FEEDER/RECLOSER | AFFECTED AREAS with a merged time', () => {
+  const { content } = A.build('scheduled', {
+    reasons: 'Cleaning of lines', startsAt: '2026-11-29T06:00', endsAt: '2026-11-29T14:30',
+    rows: [
+      { feeder: 'San Jose Recloser 3 to PCIC', areas: 'SAN JOSE - Brgy. 4, 5 | Public Market' },
+      { feeder: 'Fil-Oil Recloser 28SJO4', areas: 'SAN JOSE - Brgy. Mabini, Mangarin\nMAGSAYSAY AREA' },
+      { feeder: '', areas: '' }
+    ]
+  });
+  assert.match(content, /MGA LUGAR NA APEKTADO:\nTIME \| FEEDER\/RECLOSER \| AFFECTED AREAS\n6:00 AM TO 2:30 PM \| San Jose Recloser 3 to PCIC \| SAN JOSE - Brgy\. 4, 5 \/ Public Market\n6:00 AM TO 2:30 PM \| Fil-Oil Recloser 28SJO4 \| SAN JOSE - Brgy\. Mabini, Mangarin \/\/ MAGSAYSAY AREA\n/);
+
+  const make = (tag) => ({ tag, className: '', textContent: '', children: [], attrs: {},
+    append(...n) { this.children.push(...n); }, setAttribute(k, v) { this.attrs[k] = v; } });
+  const doc = { createElement: make, createTextNode: (t) => ({ tag: '#text', textContent: t }) };
+  const box = A.render(content, doc);
+  const wrap = box.children.find((c) => c.className === 'adv-table-wrap');
+  assert.ok(wrap, 'a table is shown');
+  const [thead, tbody] = wrap.children[0].children;
+  assert.deepEqual(thead.children[0].children.map((th) => th.textContent), ['TIME', 'FEEDER/RECLOSER', 'AFFECTED AREAS']);
+  const [row1, row2] = tbody.children;
+  assert.equal(row1.children[0].attrs.rowspan, '2'); // one merged TIME cell
+  assert.equal(row2.children.length, 2); // second row has no TIME cell
+  const town = row2.children[1].children[0].children[0];
+  assert.equal(town.tag, 'b');
+  assert.equal(town.textContent, 'SAN JOSE');
+  assert.equal(row2.children[1].children[1].children[0].textContent, 'MAGSAYSAY AREA');
+});
