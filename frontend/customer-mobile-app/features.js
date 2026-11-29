@@ -521,6 +521,7 @@
     service: { label: 'OMECO advisory', tone: 'amber' },
     complaint: { label: 'Concern update', tone: 'green' },
     account: { label: 'Account', tone: 'violet' },
+    queue: { label: 'Payment queue', tone: 'amber' },
     test: { label: 'Test notification', tone: 'neutral' }
   };
 
@@ -543,6 +544,9 @@
     const actions = [];
     if (note.bill_id && (currentCustomer.bills || []).some((b) => String(b.id) === String(note.bill_id))) {
       actions.push(el('button', { type: 'button', class: 'primary-btn', onclick: goTo(() => openBill(note.bill_id)) }, 'View bill details'));
+    }
+    if (note.type === 'queue' && window.OMECO_QUEUE) {
+      actions.push(el('button', { type: 'button', class: 'primary-btn', onclick: goTo(() => window.OMECO_QUEUE.open()) }, 'Open my queue number'));
     }
     if (note.type === 'complaint') {
       actions.push(el('button', { type: 'button', class: 'primary-btn', onclick: goTo(() => setScreen('complaintsScreen')) }, 'Open my concerns'));

@@ -127,6 +127,7 @@
               <a class="nav-item active" href="#" data-view="overviewView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" /></svg><span>Overview</span></a>
               <a class="nav-item" href="#" data-view="verificationView" data-area="accounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 8.1 7 9 4-.9 7-4.6 7-9V6zM9 12l2 2 4-4" /></svg><span>Verification</span> <span class="nav-badge hidden" id="navVerificationBadge">0</span></a>
               <a class="nav-item" href="#" data-view="customersView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7" /></svg><span>Customers</span></a>
+              <a class="nav-item" href="#" data-view="queueView" data-area="bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v6H4zM7 14h10M9 18h6M12 7h.01" /></svg><span>Cashier queue</span></a>
               <a class="nav-item" href="#" data-view="billsView" data-area="bills"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3" /></svg><span>Bills</span></a>
               <a class="nav-item" href="#" data-view="meterView" data-area="meter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 1 9-9M12 12l4-4M8 16h.01M16 16h.01" /></svg><span>Meter readings</span> <span class="nav-badge hidden" id="navMeterBadge">0</span></a>
               <a class="nav-item" href="#" data-view="announcementsView" data-area="announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg><span>Announcements</span></a>
@@ -709,6 +710,59 @@
           </section>
 
           <!-- ---------------------------------------------------------- Security -->
+          <!-- ---------------------------------------------------------- Cashier queue -->
+          <section class="content view" id="queueView">
+            <div class="page-head">
+              <div>
+                <h3 class="page-title">Cashier queue</h3>
+                <p class="page-sub">Customers take a number in the app and come to the office when it is almost their turn. Call the next number here; their phone is alerted at 10 numbers away and when it is their turn.</p>
+              </div>
+              <div class="panel-actions">
+                <label class="queue-office-pick"><span>Office</span><select id="queueOffice" aria-label="OMECO office"></select></label>
+              </div>
+            </div>
+
+            <div class="queue-console">
+              <div class="panel queue-now">
+                <span class="queue-now-label">Now serving</span>
+                <strong id="queueNowServing" class="queue-now-number">—</strong>
+                <p id="queueServingName" class="queue-now-name"></p>
+                <div class="queue-now-actions">
+                  <button type="button" class="primary-btn queue-next" id="queueNext">Next number</button>
+                  <button type="button" class="light-btn" id="queueAgain">Call again</button>
+                  <button type="button" class="danger-btn" id="queueSkip">Not here (skip)</button>
+                </div>
+                <p id="queueOpenState" class="queue-open-state"></p>
+              </div>
+              <div class="queue-side">
+                <div class="panel queue-kpi"><span>Numbers given today</span><strong id="queueGiven">0</strong></div>
+                <div class="panel queue-kpi"><span>Waiting now</span><strong id="queueWaiting">0</strong></div>
+                <div class="panel queue-kpi"><span>Minutes per customer</span><strong id="queuePace">4 min</strong></div>
+              </div>
+            </div>
+
+            <div class="panel table-panel">
+              <div class="table-wrap">
+                <table class="consumer-table">
+                  <thead><tr><th>Number</th><th>Customer</th><th>Taken at</th><th>Status</th><th class="actions-col">Action</th></tr></thead>
+                  <tbody id="queueRows"></tbody>
+                </table>
+              </div>
+              <p id="queueEmpty" class="empty-note hidden">No numbers yet today for this office.</p>
+            </div>
+
+            <form class="panel queue-hours supervisor-only hidden" id="queueHoursForm">
+              <h4>Office hours (customers can get numbers only during these hours)</h4>
+              <div class="queue-hours-row">
+                <label>Opens <input type="time" id="queueOpen" required /></label>
+                <label>Closes <input type="time" id="queueClose" required /></label>
+                <label>Minutes per customer <input type="number" id="queueMinutes" min="1" max="60" step="1" /></label>
+              </div>
+              <div class="queue-days" id="queueDays"></div>
+              <button type="submit" class="primary-btn">Save office hours</button>
+            </form>
+          </section>
+
           <section class="content view" id="securityView">
             <div class="page-head">
               <div>
@@ -786,5 +840,6 @@
     <script src="statement.js"></script>
     <script src="admin-ops.js"></script>
     <script src="admin-features.js"></script>
+    <script src="admin-queue.js"></script>
   </body>
 </html>

@@ -335,6 +335,7 @@
             </div>
           </div>
         </div>
+        <button id="queueHomeChip" class="queue-home-chip hidden" type="button" aria-live="polite" aria-label="Open my queue number"></button>
         <section id="powerCard" class="card power-card hidden" aria-labelledby="powerTitle" aria-live="polite">
           <div class="power-head">
             <span class="power-dot" aria-hidden="true"></span>
@@ -414,6 +415,8 @@
           <strong id="billOutstandingTotal">—</strong>
           <small id="billDueSummary">Due date: —</small>
         </div>
+
+        <section id="queueCard" class="card queue-card hidden" aria-live="polite"></section>
 
         <section id="usageCard" class="card usage-card hidden" aria-labelledby="usageTitle">
           <div class="usage-head">
@@ -740,6 +743,7 @@
     <script src="estimator.js"></script>
     <script src="bill-split.js"></script>
     <script src="insights.js"></script>
+    <script src="queue.js"></script>
     <script src="i18n.js"></script>
   </body>
 </html>
