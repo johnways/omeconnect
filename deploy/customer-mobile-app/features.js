@@ -565,7 +565,9 @@
         announcement && announcement.category ? el('span', { class: 'note-kind neutral', text: announcement.category }) : null),
       el('h4', { class: 'note-detail-title', text: note.title || 'OMECOnnect' }),
       el('p', { class: 'note-detail-time', text: fullDateTime(note.created_at) }),
-      el('p', { class: 'note-detail-message', text: note.message || '' }),
+      announcement && announcement.content && window.OMECO_ADVISORY
+        ? el('div', { class: 'note-detail-message' }, window.OMECO_ADVISORY.render(announcement.content))
+        : el('p', { class: 'note-detail-message', text: note.message || '' }),
       actions.length ? el('div', { class: 'note-detail-actions' }, actions) : null
     ]);
     return sheet;
