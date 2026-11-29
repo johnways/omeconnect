@@ -429,7 +429,7 @@
         actions.append(el('span', { class: 'cell-sub' }, `${auto ? 'By the system' : 'Reviewed'} ${fmtDate(r.reviewed_at, false)}`));
       }
       const statusCell = reasons.length
-        ? [badge('Needs a check', 'pending'), el('ul', { class: 'auto-reasons' }, reasons.map((text) => el('li', {}, text)))]
+        ? [badge('Not verified: information missing', 'pending'), el('ul', { class: 'auto-reasons' }, reasons.map((text) => el('li', {}, text)))]
         : [badge(label, kind), r.review_note && !auto ? el('span', { class: 'note-line' }, r.review_note) : null];
       return el('tr', {},
         el('td', {}, el('strong', {}, user.full_name || '—'),
@@ -439,7 +439,7 @@
         el('td', {}, fmtDate(r.created_at)),
         el('td', {}, ...statusCell),
         el('td', {}, actions));
-    }), state.verificationTab === 'pending' ? 'No pending requests. Complete requests are approved automatically.' : 'Nothing here.');
+    }), state.verificationTab === 'pending' ? 'No pending requests. Customers with a complete location and account number are verified automatically.' : 'Nothing here.');
     renderAutoSwitch();
   }
 
