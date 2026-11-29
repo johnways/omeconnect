@@ -866,3 +866,25 @@ html.computer-only #app, html.computer-only #toastHost, html.computer-only dialo
 .adv-preview-label { margin: 0 0 8px; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 [data-theme="dark"] .adv-preview { background: #0f1828; }
 [data-theme="dark"] .adv-builder { background: rgba(59, 123, 242, 0.08); }
+
+/* Affected areas table (like OMECO's posted tables) */
+.advisory .adv-table-wrap { margin: 4px 0; overflow-x: auto; }
+.advisory .adv-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; line-height: 1.4; }
+.advisory .adv-table th { padding: 6px 8px; border: 1px solid #94a3b8; background: rgba(148, 163, 184, 0.18); font-weight: 900; text-align: center; letter-spacing: 0.02em; }
+.advisory .adv-table td { padding: 6px 8px; border: 1px solid #94a3b8; vertical-align: middle; }
+.advisory .adv-time { font-weight: 900; text-align: center; white-space: nowrap; }
+.advisory .adv-feeder { text-align: center; }
+.advisory .adv-areas { text-align: left; }
+.advisory .adv-cell-line { display: block; }
+.advisory .adv-town { font-weight: 900; }
+
+.adv-rows-box { display: grid; gap: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
+.adv-rows-box.hidden { display: none !important; }
+.adv-rows-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.adv-rows { display: grid; gap: 8px; }
+.adv-row { position: relative; display: grid; grid-template-columns: 150px 1fr 2fr 32px; gap: 8px; align-items: start; padding: 8px; border-radius: 10px; background: rgba(22, 82, 197, 0.04); }
+.adv-row label { display: grid; gap: 4px; font-size: 0.78rem; font-weight: 700; }
+.adv-row input, .adv-row textarea { width: 100%; }
+.adv-row-remove { align-self: center; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+.adv-row-remove:hover { color: #c62828; border-color: #c62828; }
+@media (max-width: 900px) { .adv-row { grid-template-columns: 1fr; } }
