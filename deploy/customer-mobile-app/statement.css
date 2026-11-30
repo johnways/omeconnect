@@ -9,9 +9,9 @@
 }
 .soa * { box-sizing: border-box; }
 .soa-head { display: grid; grid-template-columns: 46px 1fr 46px; align-items: center; gap: 8px; text-align: center; }
-.soa-logo { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #f5a300; border: 2px solid #8a1c1c; }
-.soa-logo svg { width: 24px; height: 24px; fill: #0b2e6b; }
-.soa-logo-right { background: #fff; border-color: #0b2e6b; color: #0b2e6b; font-size: 9px; font-weight: 800; letter-spacing: 0.02em; }
+.soa-logo { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: transparent; border: 0; }
+.soa-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.soa-logo-right { background: #fff; border-color: #15191f; color: #15191f; font-size: 9px; font-weight: 800; letter-spacing: 0.02em; }
 .soa-org strong { display: block; font-size: 13.5px; font-weight: 800; }
 .soa-org span { display: block; font-size: 11px; }
 .soa-title { margin: 6px 0 8px; text-align: center; font-size: 17px; font-weight: 800; }

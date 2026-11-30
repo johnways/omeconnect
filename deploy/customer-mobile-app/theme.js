@@ -28,7 +28,7 @@
       button.title = dark ? 'Light mode' : 'Dark mode';
     });
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-      meta.setAttribute('content', theme === 'dark' ? '#0a1628' : '#0b2e6b');
+      meta.setAttribute('content', theme === 'dark' ? '#0b0d10' : '#15191f');
     });
   }
 

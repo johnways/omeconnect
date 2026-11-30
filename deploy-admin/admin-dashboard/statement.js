@@ -125,7 +125,6 @@
     return [{ group: 'CHARGES', name: 'Electricity charges', rate: null, amount: Number(bill.current_amount) || 0 }];
   }
 
-  const BOLT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg>';
 
   // ---------------------------------------------------------------- the statement
   function render(data) {
@@ -138,7 +137,7 @@
     const surcharge = Number(bill.surcharge) || 0;
 
     const logo = el('div', { class: 'soa-logo' });
-    logo.innerHTML = BOLT;
+    logo.innerHTML = '<img src="omeco-logo.png" alt="OMECO seal">';
 
     // charges grouped like the printed statement
     const lines = chargeLines(bill);

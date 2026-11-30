@@ -201,7 +201,7 @@
     retry.textContent = 'Try again';
     Object.assign(retry.style, {
       width: '100%', border: '0', borderRadius: '12px', padding: '12px 16px', fontWeight: '700',
-      background: '#0b5ed7', color: '#ffffff', cursor: 'pointer', fontSize: '1rem'
+      background: '#ffa000', color: '#15191f', cursor: 'pointer', fontSize: '1rem'
     });
     retry.addEventListener('click', () => update(true));
     box.append(icon, title, text, retry);
@@ -257,7 +257,7 @@
       Object.assign(banner.style, {
         position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: '9998',
         border: '0', borderRadius: '999px', padding: '10px 16px', fontWeight: '700', fontSize: '0.9rem',
-        background: '#0b5ed7', color: '#ffffff', boxShadow: '0 8px 24px rgba(11,94,215,0.35)', cursor: 'pointer',
+        background: '#ffa000', color: '#15191f', boxShadow: '0 8px 24px rgba(255,160,0,0.35)', cursor: 'pointer',
         maxWidth: 'calc(100vw - 24px)'
       });
       banner.addEventListener('click', () => window.location.reload());
