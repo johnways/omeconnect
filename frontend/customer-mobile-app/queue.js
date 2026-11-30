@@ -155,7 +155,10 @@
     const list = officeList();
     const mine = offices && offices.mine;
     const select = el('select', { class: 'queue-office', 'aria-label': 'OMECO payment office' },
-      list.map((o) => new Option(o.code === mine ? `${o.name} – your office` : o.name, o.code)));
+      list.map((o) => {
+        const label = `${o.short_name || o.name}${o.area ? ` (${o.area})` : ''}`;
+        return new Option(o.code === mine ? `${label} – your office` : label, o.code);
+      }));
     select.value = chosen;
     select.addEventListener('change', () => {
       chosen = select.value;
@@ -176,8 +179,9 @@
       el('label', { class: 'queue-office-wrap' }, el('span', { text: 'Pay at' }), select),
       hint ? el('p', { class: `queue-office-hint ${mine && chosen !== mine ? 'warn' : ''}`.trim(), text: hint }) : null,
       office && office.address ? el('div', { class: 'queue-office-info' },
+        office.description ? el('p', { class: 'queue-office-desc', text: office.description })
+          : (office.towns && office.towns.length ? el('p', {}, el('strong', { text: 'Serves: ' }), office.towns.join(', ')) : null),
         el('p', {}, el('strong', { text: 'Address: ' }), office.address),
-        office.towns && office.towns.length ? el('p', {}, el('strong', { text: 'Serves: ' }), office.towns.join(', ')) : null,
         office.hotline ? el('p', {}, el('strong', { text: 'Hotline: ' }), office.hotline) : null) : null,
       el('div', { class: 'queue-stats' },
         stat('Now serving', b && b.now_serving ? `#${b.now_serving}` : 'Not started', 'big'),
@@ -208,12 +212,14 @@
   function render() { renderCard(); renderHomeChip(); }
 
   // ---------------------------------------------------------------- data
+  // Loaded on every refresh, so a changed office list or a changed town shows up
+  // without reopening the app.
   async function loadOffices() {
-    if (offices) return;
     offices = await rpc('queue_offices');
+    const codes = officeList().map((o) => o.code);
+    if (codes.includes(chosen)) return;
     let saved = '';
     try { saved = localStorage.getItem(OFFICE_KEY) || ''; } catch { saved = ''; }
-    const codes = officeList().map((o) => o.code);
     // The office assigned to the customer's town comes first; a different office
     // is kept only if the customer picked it themselves.
     chosen = codes.includes(saved) ? saved : (codes.includes(offices.mine) ? offices.mine : codes[0] || '');

@@ -1675,6 +1675,7 @@ select:disabled { background: #f3f1ec; color: var(--muted); }
 .queue-office-info { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--amber-50); border: 1px solid var(--line); font-size: 0.82rem; color: var(--text-2); }
 .queue-office-info p { margin: 0; }
 .queue-office-info strong { color: var(--text); }
+.queue-office-desc { margin-bottom: 4px !important; color: var(--text); font-weight: 600; }
 .queue-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .queue-stat { padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 2px; }
 .queue-stat span { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
