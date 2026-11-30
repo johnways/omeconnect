@@ -1176,40 +1176,17 @@ function renderChat(history) {
   `).join('');
 }
 
-function buildAiResponse(input) {
-  const query = input.toLowerCase();
-  const latestBill = currentCustomer.bills[0];
-
-  if (query.includes('bill') || query.includes('amount') || query.includes('payment')) {
-    return latestBill
-      ? `Your latest outstanding balance is ${formatCurrency(latestBill.outstanding_balance)}.`
-      : 'I cannot see a bill for a verified account yet. Please contact OMECO support if you believe this is incorrect.';
+// Built-in assistant (ai-local.js): understands what is asked (English or
+// Filipino) and answers from the app's screens and this customer's own data.
+function buildAiResponse(input, context) {
+  if (window.OMECO_LOCAL_AI) {
+    try {
+      return window.OMECO_LOCAL_AI.answer(input, currentCustomer, context || {});
+    } catch (error) {
+      console.warn('Built-in assistant failed:', error);
+    }
   }
-
-  if (query.includes('due') || query.includes('deadline')) {
-    return latestBill && latestBill.due_date
-      ? `The due date shown on your latest bill is ${formatDate(latestBill.due_date)}.`
-      : 'I cannot confirm a due date because no bill is available for your verified account.';
-  }
-
-  if (query.includes('announce') || query.includes('outage') || query.includes('maintenance')) {
-    const announcement = currentCustomer.announcements[0];
-    return announcement
-      ? `Latest announcement: ${announcement.title}. ${announcement.content}`
-      : 'There are no current announcements available for your service area.';
-  }
-
-  if (query.includes('usage') || query.includes('kwh') || query.includes('consumption')) {
-    return latestBill && latestBill.consumption_kwh !== null
-      ? `The latest bill records ${latestBill.consumption_kwh} kWh of consumption.`
-      : 'I cannot see consumption data for your verified account yet.';
-  }
-
-  if (query.includes('complaint') || query.includes('concern')) {
-    return 'You can submit a concern from the Concerns section. For an emergency or immediate safety issue, contact OMECO through its official channels.';
-  }
-
-  return 'I can help explain bill information, due dates, announcements, and how to submit a concern. I only answer using information available to your signed-in account.';
+  return 'I can help with your bill, due date, payments, the office queue, submeters, power advisories, verification and concerns. Please try asking again.';
 }
 
 async function handleAiSubmit() {
@@ -1234,7 +1211,11 @@ async function handleAiSubmit() {
     }
   }
 
-  const response = buildAiResponse(prompt);
+  let context = {};
+  try {
+    if (window.OMECO_FEATURES && window.OMECO_FEATURES.aiContext) context = await window.OMECO_FEATURES.aiContext();
+  } catch { /* answer without the settings */ }
+  const response = buildAiResponse(prompt, context);
   currentCustomer.chatHistory.push({ role: 'bot', text: response });
   renderChat(currentCustomer.chatHistory);
 
@@ -1365,7 +1346,7 @@ async function loadCustomerFromSession(session, fallbackEmail) {
     notifications: data.notifications || [],
     chatHistory: data.chatHistory.length ? data.chatHistory : [{
       role: 'bot',
-      text: 'I can help explain account information, bills, and announcements available to your signed-in account.'
+      text: 'Hi! Ask me about your bill, due date, how to pay, the office queue (Pila), splitting the bill with submeters, no power, or your account. English or Filipino is fine.'
     }]
   };
 }

@@ -624,6 +624,11 @@
       const s = await loadSettings();
       return s.ai_assistant_enabled === true;
     },
+    // What the built-in assistant needs to give correct steps.
+    async aiContext() {
+      const s = await loadSettings();
+      return { paymentsEnabled: s.payments_enabled === true, queueHours: s.queue_hours || null };
+    },
     async askAi(question) {
       const result = await api('/functions/v1/ai-assistant', { method: 'POST', body: { question } });
       if (!result || !result.answer) throw new Error('No answer.');
