@@ -76,6 +76,18 @@
   let busy = false;
   let timer = null;
 
+  // Offices from the database: [{ code, name, short_name, address, towns, hotline }]
+  // (plain names from an older database are accepted too).
+  function officeList() {
+    return ((offices && offices.offices) || []).map((o) => (typeof o === 'string'
+      ? { code: o, name: `${o} office`, short_name: `${o} office`, towns: [] } : o));
+  }
+  function officeInfo(code) { return officeList().find((o) => o.code === code) || null; }
+  function officeName(code, board) {
+    const o = officeInfo(code);
+    return (o && (o.short_name || o.name)) || (board && board.office_name) || `${code} OMECO office`;
+  }
+
   function stat(label, value, cls = '') {
     return el('div', { class: `queue-stat ${cls}`.trim() }, el('span', { text: label }), el('strong', { text: value }));
   }
@@ -108,7 +120,7 @@
         el('span', { class: 'queue-label', text: 'Your number' }),
         el('strong', { class: 'queue-number', text: `#${t.number}` }),
         el('p', { class: 'queue-turn', text: "It's your turn! Please go to the cashier now." }),
-        el('small', { text: `${t.office} OMECO office` })));
+        el('small', { text: officeName(t.office, b) })));
       return parts;
     }
     if (t.status === 'served' || t.status === 'skipped') {
@@ -126,7 +138,7 @@
       el('div', { class: 'queue-ticket' },
         el('span', { class: 'queue-label', text: 'Your number' }),
         el('strong', { class: 'queue-number', text: `#${t.number}` }),
-        el('small', { text: `${t.office} OMECO office` })),
+        el('small', { text: officeName(t.office, b) })),
       el('div', { class: 'queue-stats' },
         stat('Now serving', nowServing, 'big'),
         stat('Ahead of you', String(t.ahead)),
@@ -140,8 +152,10 @@
   }
 
   function pickerView(b) {
-    const select = el('select', { class: 'queue-office', 'aria-label': 'OMECO office' },
-      ((offices && offices.offices) || []).map((o) => new Option(`${o} office`, o)));
+    const list = officeList();
+    const mine = offices && offices.mine;
+    const select = el('select', { class: 'queue-office', 'aria-label': 'OMECO payment office' },
+      list.map((o) => new Option(o.code === mine ? `${o.name} – your office` : o.name, o.code)));
     select.value = chosen;
     select.addEventListener('change', () => {
       chosen = select.value;
@@ -152,8 +166,19 @@
     const waiting = b ? Number(b.waiting) : 0;
     const take = el('button', { type: 'button', class: 'primary-btn queue-take', onclick: take_ }, 'Get a number');
     take.disabled = !open || busy;
+    const office = officeInfo(chosen);
+    const town = offices && offices.my_town;
+    let hint = null;
+    if (mine && chosen === mine && town) hint = `Your town, ${town}, pays at this office.`;
+    else if (mine && chosen !== mine) hint = `This is not your assigned office. ${officeName(mine)} handles ${town || 'your town'}.`;
+    else if (!mine) hint = 'Set your town in Profile so we can pick your office for you.';
     return [
-      el('label', { class: 'queue-office-wrap' }, el('span', { text: 'Office' }), select),
+      el('label', { class: 'queue-office-wrap' }, el('span', { text: 'Pay at' }), select),
+      hint ? el('p', { class: `queue-office-hint ${mine && chosen !== mine ? 'warn' : ''}`.trim(), text: hint }) : null,
+      office && office.address ? el('div', { class: 'queue-office-info' },
+        el('p', {}, el('strong', { text: 'Address: ' }), office.address),
+        office.towns && office.towns.length ? el('p', {}, el('strong', { text: 'Serves: ' }), office.towns.join(', ')) : null,
+        office.hotline ? el('p', {}, el('strong', { text: 'Hotline: ' }), office.hotline) : null) : null,
       el('div', { class: 'queue-stats' },
         stat('Now serving', b && b.now_serving ? `#${b.now_serving}` : 'Not started', 'big'),
         stat('Numbers given today', String((b && b.numbers_given) || 0)),
@@ -188,8 +213,10 @@
     offices = await rpc('queue_offices');
     let saved = '';
     try { saved = localStorage.getItem(OFFICE_KEY) || ''; } catch { saved = ''; }
-    const list = offices.offices || [];
-    chosen = list.includes(saved) ? saved : (list.includes(offices.mine) ? offices.mine : list[0] || '');
+    const codes = officeList().map((o) => o.code);
+    // The office assigned to the customer's town comes first; a different office
+    // is kept only if the customer picked it themselves.
+    chosen = codes.includes(saved) ? saved : (codes.includes(offices.mine) ? offices.mine : codes[0] || '');
   }
   async function loadBoard() {
     if (!chosen) return;
