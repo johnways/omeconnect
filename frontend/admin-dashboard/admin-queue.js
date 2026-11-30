@@ -98,12 +98,15 @@
     try {
       if (!offices.length) {
         const info = await rpc('queue_offices');
-        offices = info.offices || [];
+        // [{ code, name, towns }] (plain names from an older database are accepted too)
+        const list = (info.offices || []).map((o) => (typeof o === 'string' ? { code: o, name: `${o} office`, towns: [] } : o));
+        offices = list.map((o) => o.code);
         let saved = '';
         try { saved = localStorage.getItem(OFFICE_KEY) || ''; } catch { saved = ''; }
         office = offices.includes(saved) ? saved : offices[0] || '';
         const select = $('queueOffice');
-        select.replaceChildren(...offices.map((o) => new Option(`${o} office`, o)));
+        select.replaceChildren(...list.map((o) => new Option(
+          o.towns && o.towns.length ? `${o.name} – ${o.towns.join(', ')}` : o.name, o.code)));
         select.value = office;
       }
       if (!office) return;

@@ -318,9 +318,9 @@ button, input, textarea, select { font: inherit; color: inherit; }
 .home-top h2 { margin: 0; font-size: 1.35rem; font-weight: 800; text-align: left; }
 .home-id { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; margin-right: 8px; }
 .home-id > div { min-width: 0; }
-.home-id h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-id h2 { overflow-wrap: anywhere; }
 .home-top .header-actions { flex: none; }
-@media (max-width: 400px) { .home-seal { display: none; } }
+@media (max-width: 460px) { .home-seal { display: none; } }
 .home-seal { width: 40px; height: 40px; flex: none; border-radius: 50%; background: #ffffff; padding: 2px; box-shadow: 0 0 0 2px var(--amber-500); }
 .eyebrow { margin: 0; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
 .home-top .eyebrow { color: rgba(255, 255, 255, 0.78); }
@@ -1670,6 +1670,11 @@ select:disabled { background: #f3f1ec; color: var(--muted); }
 .queue-sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
 .queue-office-wrap { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
 .queue-office { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 0.95rem; }
+.queue-office-hint { margin: -4px 0 0; font-size: 0.8rem; color: var(--text-2); }
+.queue-office-hint.warn { color: var(--orange-600); font-weight: 600; }
+.queue-office-info { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; background: var(--amber-50); border: 1px solid var(--line); font-size: 0.82rem; color: var(--text-2); }
+.queue-office-info p { margin: 0; }
+.queue-office-info strong { color: var(--text); }
 .queue-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .queue-stat { padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 2px; }
 .queue-stat span { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }

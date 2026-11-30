@@ -808,7 +808,7 @@ a.btn-sm { display: inline-flex; align-items: center; text-decoration: none; }
 .install-app-btn { display: inline-flex; align-items: center; gap: 6px; }
 .install-app-btn.hidden { display: none !important; }
 .install-app-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.login-install { width: 100%; justify-content: center; margin-top: 12px; }
+.login-install { display: flex; width: calc(100% - 56px); justify-content: center; margin-top: 12px; } /* full width between the card's 28px side margins */
 html.computer-only #app, html.computer-only #toastHost, html.computer-only dialog { display: none !important; }
 .computer-only-notice { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #15191f, #9a5b00); color: #fff; font-family: Arial, Helvetica, sans-serif; }
 .con-card { max-width: 440px; text-align: center; }
